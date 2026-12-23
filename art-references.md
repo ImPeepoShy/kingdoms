@@ -1,5 +1,14 @@
 # Графика Эльдхольма
 
+> **Актуальный визуальный стиль проекта:** [ART_DIRECTION.md](ART_DIRECTION.md). Ниже — история промптов и технические ориентиры ранее созданных ассетов. Старые требования к реалистичности не применяются к новым работам.
+
+
+## Ориентация зданий
+
+Для всех зданий, кроме главного замка, образец ориентации — жилище каменолома I уровня. В Blender главный вход выходит в сторону отрицательной оси Y. При стандартной игровой камере фасад с входом виден слева на спрайте. Для замка сохраняется собственный поворот.
+
+[Модель-образец](art/quarry-I-4x4.blend) · [Рендер в игровом ракурсе](art/quarry-I-4x4-grid.png)
+
 ## Крепость и рабочие дома
 
 Активная карта и наборы спрайтов созданы встроенным инструментом ImageGen для Эльдхольма.
@@ -71,3 +80,15 @@ Original medieval settlement strategy game environment, one full-bleed 16:9 scre
 ## `keep-buildings.png`
 
 Original game building sprite atlas on fully transparent alpha PNG, landscape 3:2, six separate sprites in exactly three equal columns by two equal rows. Each centered in its cell, generous clear margin in every cell, body of building fills 80% of cell, ground base aligned at 90% height within each cell. Fixed orthographic isometric 3/4 view from above, upper left daylight. Top row left to right: rustic timber sawmill with slanted slate roof and pile of stacked logs; limestone quarry with short timber crane and stacked cut pale-gray stone; medieval octagonal stone windmill with ochre canvas sails and a tiny wheat patch. Bottom row left to right: main keep, a sturdy early medieval stone hall with two staggered square towers, forest-teal pennant, weathered timber upper storey and slate roofs; military barracks with rust red chimney-tiled roof, stone plinth, timber framing, two practice shields; simple construction hammer and trowel over a small wooden shield (menu icon). Art-directed 2D game illustration with deliberate economical brushwork and dark occlusion in seams. Materials based on real weathered assets: rough pine with prominent knots and split ends, rough-cut old gray-beige castle limestone with irregular mortar and chipping, overlapping clay shingles with varied dusty terracotta and restrained lichen, like Poly Haven Raw Plank Wall, Castle Wall Variation and Roof 09. Matte muted colors, readable simple silhouettes, a few deliberate surface marks instead of excessive detail, no glossy lighting, no sparkle, no gradients around items, clear transparent gutters, no text, no labels.
+
+## Пробное рисованное оформление казармы (23.12.2026)
+
+- `assets/unit-portraits-fantasy.png` — новый оригинальный рисованный диптих в соответствии с [ART_DIRECTION.md](ART_DIRECTION.md): выразительные фэнтези-персонажи, упрощённые формы, охра и бирюза, видимые художественные мазки; левый портрет — копейщик, правый — щитоносец. Активный вариант для оценки пользователем.
+- `assets/barracks-emblem.svg` и `assets/barracks-corner.svg` — оригинальные декоративные элементы нового интерфейса казармы.
+- `assets/unit-portraits.png` — предыдущая реалистичная итерация, оставлена как история; не использовать как стилистический ориентир для новой графики.
+
+
+## Глобальная карта: Северные земли (24.12.2026)
+
+- `assets/world-map-northern-realm.png` — оригинальная рисованная фэнтези-карта 1536×1024, утверждение визуального варианта ожидается. Горы, леса, река, равнины и побережье; без запечённых зданий и надписей.
+- `src/world-data.ts` задаёт постоянные позиции владений, нейтральные точки и названия регионов относительно этого изображения. При замене фона обязательно сохранить или мигрировать координаты. Маркеры и названия отрисовываются отдельно, чтобы быть чёткими при масштабе.

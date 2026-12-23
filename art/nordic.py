@@ -40,8 +40,25 @@ for mat in oak+[rim,wood]+shakes:
     if mat in shakes:
         tree.nodes.get("Noise Texture").inputs["Scale"].default_value=2.3
 parts=[]
+grain_uvs={}
 def part(name,b=.014):
-    parts.append(finish(name,0,0,b))
+    obj=finish(name,0,0,b)
+    if grain_uvs:
+        uv=obj.data.uv_layers.new(name="Wood grain")
+        for index,coords in grain_uvs.items():
+            polygon=obj.data.polygons[index]
+            for corner,coord in zip(polygon.loop_indices,coords):
+                uv.data[corner].uv=coord
+        grain_uvs.clear()
+    parts.append(obj)
+
+beam_grain={mat:mat.copy() for mat in [rim,wood,*oak]}
+for mat in shakes+list(beam_grain.values()):
+    tree=mat.node_tree
+    scale=next(n for n in tree.nodes if n.type=="VECT_MATH")
+    tree.links.new(tree.nodes.get("Texture Coordinate").outputs["UV"],scale.inputs[0])
+    scale.inputs[1].default_value=(12,1.25,1)
+    tree.nodes.get("Bump").inputs["Strength"].default_value=.074
 
 def poly(mat,points):
     start=len(vertices)
@@ -51,15 +68,32 @@ def poly(mat,points):
 
 def slab(mat,pts,delta):
     other=[tuple(a+b for a,b in zip(pt,delta)) for pt in pts]
-    poly(mat,pts)
-    poly(mat,other[::-1])
+    normal=(Vector(pts[1])-Vector(pts[0])).cross(Vector(pts[2])-Vector(pts[0]))
+    if normal.dot(Vector(delta))>0:
+        pts=pts[::-1]
+        other=other[::-1]
+    start=len(vertices)
+    count=len(pts)
+    vertices.extend(pts+other)
+    faces.append(tuple(range(start,start+count)))
+    faces.append(tuple(reversed(range(start+count,start+2*count))))
     for i in range(len(pts)):
-        poly(mat,[pts[i-1],other[i-1],other[i],pts[i]])
+        previous=(i-1)%count
+        faces.append((start+previous,start+count+previous,start+count+i,start+i))
+    surfaces.extend([mat]*(count+2))
 
 def bar(mat,a,b,w,d=None):
     v=Vector(b)-Vector(a)
-    box(mat,*((Vector(a)+Vector(b))*.5),w,d or w,v.length+.012,
-        v.to_track_quat("Z","Y").to_euler())
+    orientation=v.to_track_quat("Z","Y")
+    start=len(faces)
+    box(beam_grain.get(mat,mat),*((Vector(a)+Vector(b))*.5),w,d or w,v.length+.012,
+        orientation.to_euler())
+    if mat in beam_grain:
+        to_local=orientation.inverted()
+        for index in range(start,len(faces)):
+            coords=[to_local@(Vector(vertices[i])-Vector(a)) for i in faces[index]]
+            column=max(range(2),key=lambda axis:max(p[axis] for p in coords)-min(p[axis] for p in coords))
+            grain_uvs[index]=[(p[column]+column*.123,p.z) for p in coords]
 
 def line(mat,pts,w):
     for a,b in zip(pts,pts[1:]):
@@ -89,43 +123,112 @@ def finial(x,y,z,angle,size):
         a,b,c=vertices[i]
         vertices[i]=(x+size*(a*cos(angle)-b*sin(angle)),y+size*(a*sin(angle)+b*cos(angle)),z+size*c)
 
-def roof(x,y,z,w,d,rise,turn=False,hip=False,birds=False):
+def roof_slope(z,rise,u,t,curve,sweep,hip):
+    lift=min(sweep,rise*.34)
+    return z+rise*((1-curve)*t+curve*t**3)+lift*abs(u)**3*(1-t if hip else .65+.35*t)
+
+def roof_surface(x,y,z,w,d,rise,curve=.58,sweep=.42):
+    def height(a,b):
+        u=abs(2*(a-x)/w)
+        t=1-abs(2*(b-y)/d)
+        if u>1 or t<0:
+            return -100.
+        return roof_slope(z,rise,u,t,curve,sweep,False)
+    return height
+
+def clip_above(points,height):
+    """Seat the end of each shingle in the adjoining roof valley."""
+    clipped=[]
+    for a,b in zip(points[-1:]+points[:-1],points):
+        va=a[2]-height(*a[:2])
+        vb=b[2]-height(*b[:2])
+        if (va>=0)!=(vb>=0):
+            low,high=0.,1.
+            for _ in range(13):
+                t=(low+high)/2
+                p=tuple(c+(d-c)*t for c,d in zip(a,b))
+                if (p[2]>=height(*p[:2]))==(va>=0):
+                    low=t
+                else:
+                    high=t
+            clipped.append(p)
+        if vb>=0:
+            clipped.append(b)
+    return clipped
+
+def roof(x,y,z,w,d,rise,turn=False,hip=False,birds=False,under=None,close_ends=True,
+         curve=.58,sweep=.42):
     """Individual bent courses on two sweeping slopes, or a four-sided cap."""
     first=len(vertices)
     rows=round(d/.43)
-    lift=min(.42,rise*.34)
+    lift=min(sweep,rise*.34)
     def pt(u,t):
         return (u*w/2*(1-t if hip else 1),d/2*(1-t),
-                z+rise*(.42*t+.58*t**3)+lift*abs(u)**3*(1-t if hip else .65+.35*t))
+                roof_slope(z,rise,u,t,curve,sweep,hip))
     for k in range(4 if hip else 2):
         a=k*pi/(2 if hip else 1)
         def p(u,t,dz=0):
             i,j,h=pt(u,t)
             return (x+i*cos(a)-j*sin(a),y+i*sin(a)+j*cos(a),h+dz)
+        def underside(px,py):
+            return under(x+y-py,y+px-x) if turn else under(px,py)
+        def trim(mat,points,width):
+            for q,r in zip(points,points[1:]):
+                seg=clip_above([q,r],underside) if under else [q,r]
+                if len(seg)>=2:
+                    end=max(seg[1:],key=lambda pt:(Vector(pt)-Vector(seg[0])).length_squared)
+                    if (Vector(end)-Vector(seg[0])).length>.001:
+                        bar(mat,seg[0],end,width)
         for row in range(rows):
             t=row/rows
             n=max(2,round(w*(1-t if hip else 1)/.265))
             cuts=[-1]+[2*(i+(.26 if row%2 else -.15)+uniform(-.045,.045))/n-1 for i in range(1,n)]+[1]
-            for l,r in zip(cuts,cuts[1:]):
-                t0=t-uniform(.004,.016)
-                t1=(row+1)/rows
-                pts=[p(l,t0,.046),p(l,t1),p(r,t1),p(r,t0,.046)]
+            for col,(l,r) in enumerate(zip(cuts,cuts[1:])):
+                t0=max(0,t-uniform(.007,.019))
+                t1=min(1,(row+1)/rows+.01)
+                gap=min(.009,(r-l)*.07)
+                l+=gap if col else 0
+                r-=gap if col<n-1 else 0
+                pts=[p(l,t0,.056),p(l,t1,.013),p(r,t1,.013),p(r,t0,.056)]
                 if hip and row==rows-1: pts.pop(2)
-                slab(choice(shakes),pts,(0,0,-.106))
+                if under:
+                    pts=clip_above(pts,underside)
+                if len(pts)<3:
+                    continue
+                start=len(faces)
+                shade=choice([1,2,2,2,2,3,4,0])
+                slab(shakes[shade],pts,(0,0,-.079))
+                for index in range(start,len(faces)):
+                    coords=[]
+                    for vertex in faces[index]:
+                        px,py,pz=vertices[vertex]
+                        dx,dy=px-x,py-y
+                        u=dx*cos(a)+dy*sin(a)
+                        v=-dx*sin(a)+dy*cos(a)
+                        coords.append((u+col*.109+row*.173,v+.71*pz+row*.219))
+                    grain_uvs[index]=coords
         for j in range(20):
             l=j/10-1
             r=l+.1
-            bar(wood,p(l,0,-.08),p(r,0,-.08),.156)
-            bar(rim,p(l,0,.002),p(r,0,.002),.058)
+            trim(wood,[p(l,0,-.062),p(r,0,-.062)],.132)
+            trim(rim,[p(l,0,.002),p(r,0,.002)],.055)
         for s in ([1] if hip else [-1,1]):
             e=[p(s,i/16,.058) for i in range(17)]
-            line(rim,e,.14)
-            if not hip:
-                slab(wood,[p(s,0,-.05)]+[p(s,i/16,-.05) for i in range(1,17)]+[p(s,1,-.05-rise)],(-.10*s*cos(a),-.10*s*sin(a),0))
+            trim(rim,e,.14)
+            if not hip and close_ends:
+                # Close the triangular space below the rake with fitted boards.
+                for i in range(11):
+                    e0,e1=p(s,i/11,-.041),p(s,(i+1)/11,-.041)
+                    height=z-.18
+                    fill=[e0,e1,(*e1[:2],height),(*e0[:2],height)]
+                    if under:
+                        fill=clip_above(fill,underside)
+                    if len(fill)>=3:
+                        slab(oak[i%len(oak)],fill,(-.135*s*cos(a),-.135*s*sin(a),0))
     if hip:
         finial(x,y,z+rise,pi,.89)
     else:
-        line(rim,[(x+pt(j/12,1)[0],y,pt(j/12,1)[2]+.07) for j in range(-12,13)],.148)
+        trim(rim,[(x+pt(j/12,1)[0],y,pt(j/12,1)[2]+.07) for j in range(-12,13)],.148)
         if birds:
             for s in [-1,1]:
                 finial(x+s*(w/2-.16),y,z+rise+lift+.055,pi if s<0 else 0,1.12)
@@ -149,13 +252,13 @@ def banner(z,w,h):
         line(flax,[p(.155*sin(i*pi/2),t+.105*cos(i*pi/2),.043) for i in range(5)],.035)
     box(wood,0,-.28,z,w+.14,.12,.084)
 
-def shield():
-    disk(iron,0,-.148,1.52,.434,.113)
+def shield(z=1.52):
+    disk(iron,0,-.148,z,.434,.113)
     for j in range(8):
-        pts=[(0,1.52)]+[(.39*cos(a*pi/16),1.52+.39*sin(a*pi/16)) for a in range(4*j,4*j+5)]
+        pts=[(0,z)]+[(.39*cos(a*pi/16),z+.39*sin(a*pi/16)) for a in range(4*j,4*j+5)]
         cutout(teal if j%2 else oak[1],pts,.06,-.212)
-    disk(iron,0,-.269,1.52,.167,.089)
-    disk(stud,0,-.32,1.52,.106,.064)
+    disk(iron,0,-.269,z,.167,.089)
+    disk(stud,0,-.32,z,.106,.064)
 
 def boards(span,base,top,taper,bands,slits):
     n=round(span/.26)
@@ -183,8 +286,8 @@ def boards(span,base,top,taper,bands,slits):
         box(dark,u,-delta-.021,z+.232,.159,.059,.095)
         box(rim,u,-delta-.047,z-.275,.191,.11,.053)
 
-def building(x,y,w,d,h,taper=.13,bands=(),front=(),left=()):
-    if fortified and h!=3.22:
+def building(x,y,w,d,h,taper=.13,bands=(),front=(),left=(),raised_plinth=True):
+    if fortified and raised_plinth:
         base=min(2.07,h*.27+.16)
         if h==2.55:
             base=.93
@@ -250,45 +353,62 @@ def gallery(x,y,w,z):
                 bar(rim if h==.49 else choice(oak),point(-W/2,W/2-.111,h),
                     point(W/2,W/2-.111,h),.145)
 
-# High tower with a crossing front gable.
+# The fighting gallery sits under one continuous two-slope crown.
 building(3.12,.46,3.8,3.8,7.53,.245,(3.18,6.37),
          [(-1.04,4.76),(1.04,4.76),(-.39,1.62)], [(-1.14,5.61),(1.26,5.61)])
 gallery(3.12,.46,3.8,7.49)
 part("01 | Main tower and fighting gallery")
-roof(3.12,.46,8.94,5.02,4.99,1.56,birds=True)
+roof(3.12,.46,8.94,5.02,4.99,1.68,birds=True)
 for s in (-1,1):
     line(rim,[(.556,.46+s*u,9.15+v) for u,v in
         [(0,0),(.35,.47),(.75,.52),(.91,.34),(.68,.21),(.55,.32)]],.075)
     line(rim,[(.557,.46+s*u,9.16+v) for u,v in
         [(0,.12),(.22,.74),(0,1.11)]],.083)
-roof(3.12,-.94,9.029,2.52,2.37,1.13,True)
-finial(3.12,-2.14,10.48,-pi/2,.84)
-part("02 | Raven gables",.009)
+part("02 | Main roof and carved ravens",.009)
 
 building(-2.87,3.78,2.39,2.39,5.42,.16,(2.25,4.89),left=[(-.74,2.95),(.76,2.95)])
 gallery(-2.87,3.78,2.39,5.44)
 roof(-2.87,3.78,6.89,3.65,3.65,1.34,hip=True)
 part("03 | Watchtower",.009)
 
-building(-.91,1.44,5.82,4.12,4.22,.13,(3.91,))
-roof(-.91,1.44,4.28,6.36,4.66,1.19)
-building(-3.73,-.69,2.48,3.54,2.55,.09,(),left=[(-.64,1.53),(.71,1.53)])
-roof(-3.73,-.68,2.63,4.04,2.99,.76,True)
-building(-.585,-1.34,4.89,2.56,2.66,.08)
-roof(-.585,-1.34,2.75,5.23,3.01,.78)
+# Stop the hall at the main tower. The rear left course is scribed against
+# the watchtower rather than carrying shingles through the wall.
+building(-1.28,1.44,4.96,4.12,4.22,.13,(3.91,))
+def watchtower_wall(x,y):
+    return 100 if x < -1.65 and y > 2.555 else -100
+roof(-1.40,1.44,4.28,5.16,4.53,1.19,under=watchtower_wall)
+hall_height=roof_surface(-1.40,1.44,4.28,5.16,4.53,1.19)
+line(wood,[(1.156,y,hall_height(1.156,y)+.091)
+           for y in [-.805+j*.138 for j in range(24)]],.122)
+# The long guard wing covers both the stair and the side of the hall.
+building(-3.85,-.54,2.49,4.04,2.51,.09,(),
+         left=[(-1.28,1.48),(.10,1.48),(1.39,1.48)])
+def hall_wall(x,y):
+    return 100 if x>=-3.85 and y>=-.69 else -100
+guard_x,guard_y=-3.85,-.54
+guard_roof=(guard_x,guard_y,2.58,4.37,2.82,.86)
+guard_profile={"curve":.58,"sweep":.20}
+roof(*guard_roof,turn=True,under=hall_wall,**guard_profile)
+guard_height=roof_surface(*guard_roof,**guard_profile)
+guard_run=[-.676+j*.096 for j in range(25)]
+line(wood,[(-3.879,y,guard_height(guard_x+(y-guard_y),guard_y+.029)+.062)
+            for y in guard_run],.127)
 part("04 | Hall and guardroom",.011)
 
 # Iron lattice in a recessed arch with a layered oak surround.
 x,y=-.54,-2.98
-building(x,-2.061,2.42,1.72,3.22,.04)
-roof(x,-2.24,3.26,2.63,2.92,.887,True)
+building(x,-1.779,2.42,2.28,3.24,.04,raised_plinth=False)
+roof(x,-1.813,3.295,2.65,2.63,.64,True)
+facing(-3.02,-2.57,False,shield)
+facing(2.17,-1.564,False,shield,2.67 if fortified else 1.65)
 cutout(dark,[(x-.887,.04),(x+.887,.04)]+[(x+.887*cos(i*pi/20),1.843+.887*sin(i*pi/20)) for i in range(21)],.143,y)
-for r,m in [(.927,wood),(1.062,rim)]:
-    line(m,[(x+r*cos(i*pi/20),y-.098,1.843+r*sin(i*pi/20)) for i in range(21)],.142)
+if not fortified:
+    for r,m in [(.927,wood),(1.062,rim)]:
+        line(m,[(x+r*cos(i*pi/20),y-.098,1.843+r*sin(i*pi/20)) for i in range(21)],.142)
 for s in [-1,1]:
-    box(rim,x+s*.997,y-.069,1.085,.25,.287,1.744)
-    stone_block(x+s*.997,y-.069,0,.423,.466,2,.213)
-    facing(x+s*1.721,-2.71,False,shield)
+    if not fortified:
+        box(rim,x+s*.997,y-.069,1.085,.25,.287,1.744)
+        stone_block(x+s*.997,y-.069,0,.423,.466,2,.213)
     line(rim,[(x+s*.699*sin(pi*i/18),y-.15,2.975+.166*sin(pi*i/9)) for i in range(19)],.066)
 for i in range(-4,5):
     u=i*.192
@@ -327,7 +447,12 @@ for s in (-1,1):
     bar(rim,(-3.89+s*.55,-4.26,.53),(-3.89+s*.55,-2.61,1.19),.14)
 part("06 | Exterior stair")
 facing(3.12,-1.462,False,banner,7.34,1.01,3.11)
-facing(1.173,.11,True,banner,7.34,.9,2.57)
+inner_top,inner_length=7.39,1.81
+banner_start=len(vertices)
+facing(1.173,-.045,True,banner,inner_top,.82,inner_length)
+banner_clearance=min(v[2]-hall_height(*v[:2]) for v in vertices[banner_start:])
+assert banner_clearance>.15,banner_clearance
+print(f"Inner banner clearance above roof: {banner_clearance:.3f} cells",flush=True)
 facing(-4.083,3.78,True,banner,5.29,.784,2.16)
 part("07 | Linen and interlace",0)
 

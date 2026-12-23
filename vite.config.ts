@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite';
+import { eldholmApiPlugin } from './server/vite-plugin.mjs';
 
 export default defineConfig({
   base: './',
+  plugins: [eldholmApiPlugin()],
+  server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.data/**', '**/*.sqlite', '**/*.sqlite-*'] } },
   build: {
     // Keep the game engine separately cached when the game code changes.
     rolldownOptions: {

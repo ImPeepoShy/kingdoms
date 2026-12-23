@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+<defs>
+ <linearGradient id="wood" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ae7c46"/><stop offset=".45" stop-color="#76502e"/><stop offset="1" stop-color="#442e23"/></linearGradient>
+ <g id="corner">
+  <path d="M2 12 12 2H27L22 7H13L7 13v9l-5 5Z" fill="#6c492e" stroke="#38271e" stroke-width="1.5"/>
+  <path d="M3 12 12 3h12l-4 3h-7l-7 7v7l-3 4Z" fill="#d2a35e"/>
+  <path d="m6 11 6-5 5 5 5-2-2 5-6 2-2 6-4-3 2-5z" fill="#e1bb74" stroke="#9e703e" stroke-width=".8"/>
+  <path d="m10 11 4 2-2 4" fill="none" stroke="#fff0b0" stroke-width="1"/>
+  <circle cx="7" cy="7" r="2" fill="#caa45d" stroke="#56371d" stroke-width=".8"/>
+ </g>
+</defs>
+<path d="M12 1H76L87 12V76L76 87H12L1 76V12ZM16 12l-4 4v56l4 4h56l4-4V16l-4-4Z" fill="url(#wood)" fill-rule="evenodd" stroke="#38271d" stroke-width="1.6"/>
+<path d="M15 5h58M83 15v58M73 83H15M5 73V15" fill="none" stroke="#d7a866" stroke-width="1.7"/>
+<path d="M15 10h58M78 15v58M73 78H15M10 73V15" fill="none" stroke="#382a20" stroke-width="1.4"/>
+<use href="#corner"/><use href="#corner" transform="translate(88 0) rotate(90)"/><use href="#corner" transform="translate(88 88) rotate(180)"/><use href="#corner" transform="translate(0 88) rotate(270)"/>
+</svg>

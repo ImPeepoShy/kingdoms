@@ -1,0 +1,212 @@
+[
+  {
+    "original": "assets/castle/stockade-I-perimeter.png",
+    "width": 4096,
+    "height": 4096,
+    "low": "assets/castle-lod/stockade-I-perimeter-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-perimeter-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-0-corner-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-0-corner-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-0-corner-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-0-gate-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-0-gate-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-0-gate-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-0-watch-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-0-watch-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-0-watch-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-1-corner-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-1-corner-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-1-corner-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-1-watch-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-1-watch-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-1-watch-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-2-corner-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-2-corner-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-2-corner-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-2-watch-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-2-watch-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-2-watch-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-3-corner-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-3-corner-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-3-corner-junction-lod2.png"
+  },
+  {
+    "original": "assets/castle/stockade-I-detail-side-3-watch-junction.png",
+    "width": 2400,
+    "height": 2400,
+    "low": "assets/castle-lod/stockade-I-detail-side-3-watch-junction-lod4.png",
+    "mid": "assets/castle-lod/stockade-I-detail-side-3-watch-junction-lod2.png"
+  },
+  {
+    "original": "assets/terrain/fortress-verges-hi.png",
+    "width": 4096,
+    "height": 3264,
+    "low": "assets/castle-lod/fortress-verges-hi-lod4.png",
+    "mid": "assets/castle-lod/fortress-verges-hi-lod2.png"
+  },
+  {
+    "original": "assets/landscape/oak.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/oak-lod4.png",
+    "mid": "assets/castle-lod/oak-lod2.png"
+  },
+  {
+    "original": "assets/landscape/birch.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/birch-lod4.png",
+    "mid": "assets/castle-lod/birch-lod2.png"
+  },
+  {
+    "original": "assets/landscape/pine.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/pine-lod4.png",
+    "mid": "assets/castle-lod/pine-lod2.png"
+  },
+  {
+    "original": "assets/landscape/spruce.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/spruce-lod4.png",
+    "mid": "assets/castle-lod/spruce-lod2.png"
+  },
+  {
+    "original": "assets/landscape/brush.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/brush-lod4.png",
+    "mid": "assets/castle-lod/brush-lod2.png"
+  },
+  {
+    "original": "assets/landscape/rocks.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/rocks-lod4.png",
+    "mid": "assets/castle-lod/rocks-lod2.png"
+  },
+  {
+    "original": "assets/farm/field.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/field-lod4.png",
+    "mid": "assets/castle-lod/field-lod2.png"
+  },
+  {
+    "original": "assets/landscape/wheat-east.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/wheat-east-lod4.png",
+    "mid": "assets/castle-lod/wheat-east-lod2.png"
+  },
+  {
+    "original": "assets/landscape/stubble-west.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/stubble-west-lod4.png",
+    "mid": "assets/castle-lod/stubble-west-lod2.png"
+  },
+  {
+    "original": "assets/landscape/stubble-east.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/stubble-east-lod4.png",
+    "mid": "assets/castle-lod/stubble-east-lod2.png"
+  },
+  {
+    "original": "assets/landscape/fallow-west.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/fallow-west-lod4.png",
+    "mid": "assets/castle-lod/fallow-west-lod2.png"
+  },
+  {
+    "original": "assets/landscape/fallow-east.png",
+    "width": 1024,
+    "height": 1024,
+    "low": "assets/castle-lod/fallow-east-lod4.png",
+    "mid": "assets/castle-lod/fallow-east-lod2.png"
+  },
+  {
+    "original": "assets/castle/lumber-I-4x4-hi.png",
+    "width": 1130,
+    "height": 1078,
+    "low": "assets/castle-lod/lumber-I-4x4-hi-lod4.png",
+    "mid": "assets/castle-lod/lumber-I-4x4-hi-lod2.png"
+  },
+  {
+    "original": "assets/castle/quarry-I-4x4-hi.png",
+    "width": 1250,
+    "height": 1110,
+    "low": "assets/castle-lod/quarry-I-4x4-hi-lod4.png",
+    "mid": "assets/castle-lod/quarry-I-4x4-hi-lod2.png"
+  },
+  {
+    "original": "assets/castle/farm-I-4x4-hi.png",
+    "width": 1150,
+    "height": 1038,
+    "low": "assets/castle-lod/farm-I-4x4-hi-lod4.png",
+    "mid": "assets/castle-lod/farm-I-4x4-hi-lod2.png"
+  },
+  {
+    "original": "assets/castle/keep-nordic-I-12x12-hi.png",
+    "width": 3472,
+    "height": 3370,
+    "low": "assets/castle-lod/keep-nordic-I-12x12-hi-lod4.png",
+    "mid": "assets/castle-lod/keep-nordic-I-12x12-hi-lod2.png"
+  },
+  {
+    "original": "assets/castle/barracks-I-4x4-hi.png",
+    "width": 1434,
+    "height": 1318,
+    "low": "assets/castle-lod/barracks-I-4x4-hi-lod4.png",
+    "mid": "assets/castle-lod/barracks-I-4x4-hi-lod2.png"
+  },
+  {
+    "original": "assets/castle/house-I-4x4-hi.png",
+    "width": 1082,
+    "height": 926,
+    "low": "assets/castle-lod/house-I-4x4-hi-lod4.png",
+    "mid": "assets/castle-lod/house-I-4x4-hi-lod2.png"
+  },
+  {
+    "original": "assets/castle/keep-nordic-II-12x12-hi.png",
+    "width": 3490,
+    "height": 3388,
+    "low": "assets/castle-lod/keep-nordic-II-12x12-hi-lod4.png",
+    "mid": "assets/castle-lod/keep-nordic-II-12x12-hi-lod2.png"
+  }
+]

@@ -6,13 +6,17 @@
   "scripts": {
     "render:keep": ".tools\\blender-4.5.5-windows-x64\\blender.exe -b -t 8 --python-exit-code 1 -P art/keep_stages.py",
     "render:castle": ".tools\\blender-4.5.5-windows-x64\\blender.exe -b -t 8 --python-exit-code 1 -P art/castle.py",
+    "render:building-details": ".tools\\blender-4.5.5-windows-x64\\blender.exe -b -t 6 --python-exit-code 1 -P art/render_building_details.py",
+    "render:stockade": ".tools\\blender-4.5.5-windows-x64\\blender.exe -b -t 8 --python-exit-code 1 -P art/stockade_I_towers.py -- game",
     "render:landscape": ".tools\\blender-4.5.5-windows-x64\\blender.exe -b -t 8 --python-exit-code 1 -P art/landscape.py",
     "render:farm": ".tools\\blender-4.5.5-windows-x64\\blender.exe -b -t 6 --python-exit-code 1 -P art/farm.py",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "check": "tsc --noEmit",
     "build": "npm run check && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
-    "test": "node --test tests/*.test.mjs"
+    "start": "node server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:server": "node tests/production-smoke.mjs"
   },
   "dependencies": {
     "phaser": "^4.3.0"

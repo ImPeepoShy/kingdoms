@@ -1,0 +1,180 @@
+/* Settlement HUD prototype — carved oak, brass, parchment and heraldic teal.
+   The game canvas and all dialog layouts are deliberately left as-is. */
+#game-shell{
+  --hud-cream:#ffedc5;--hud-gold:#e0b56d;--hud-ink:#47311f;
+  --hud-wood:linear-gradient(180deg,#795239,#50372a 65%,#392920);
+  --hud-teal:linear-gradient(180deg,#54897b,#31685f 56%,#254b43);
+  --hud-paper:linear-gradient(155deg,#f9e3b2,#e3c18b 56%,#cda771);
+}
+#game-shell .hud-header{
+  inset:10px 12px auto;display:grid;grid-template-columns:minmax(178px,1fr) max-content minmax(145px,1fr);
+  align-items:start;gap:12px;z-index:3;pointer-events:none;
+}
+#game-shell .hud-frame{
+  border:11px solid transparent;
+  border-image:url('../assets/hud-frame.svg') 20 fill stretch;
+  border-image-outset:0;
+  background:var(--hud-wood);background-clip:padding-box;
+  border-radius:0;box-shadow:none;
+  color:var(--hud-cream);
+}
+#game-shell .hud-icon{width:44px;height:44px;display:block;flex:none;overflow:visible}
+#game-shell .hud-profile{
+  display:flex;align-items:center;justify-self:start;gap:6px;min-width:0;max-width:100%;
+  padding:0 6px 1px 0;text-align:left;position:relative;
+  border-image-source:url('../assets/hud-frame.svg');
+  background:radial-gradient(ellipse at 18% 0,#64795b99,transparent 58%),var(--hud-wood);
+  background-clip:padding-box;
+}
+#game-shell .hud-profile-art{display:grid;place-items:center;flex:none;width:59px;height:59px;background:radial-gradient(ellipse,#caa26944,transparent 72%)}
+#game-shell .hud-profile-art .hud-icon{width:60px;height:60px}
+#game-shell .hud-profile-copy{display:grid;gap:1px;min-width:0;align-content:center}
+#game-shell .hud-profile-kicker{font:700 8px/1.1 Arial,sans-serif;letter-spacing:.13em;color:#d4a967;white-space:nowrap}
+#game-shell .hud-profile-copy>strong{font:700 20px/1.03 Georgia,serif;text-shadow:0 2px #34241b;white-space:nowrap}
+#game-shell .hud-profile-copy>small{font:700 11px/1.1 Arial,sans-serif;color:#f1dbab;margin:2px 0 0}
+#game-shell #xp{appearance:none;display:block;width:100%;height:7px;margin:2px 0 0;border-radius:1px;border:1px solid #c09b59;overflow:hidden;background:#2e261e;box-shadow:0 1px #322419}
+#game-shell #xp::-webkit-progress-bar{background:#2e261e}
+#game-shell #xp::-webkit-progress-value{background:linear-gradient(#aed399,#6d9c62 45%,#3f704b);border-right:1px solid #f6dca3}
+#game-shell #xp::-moz-progress-bar{background:linear-gradient(#aed399,#6d9c62 45%,#3f704b)}
+#game-shell #stocks.hud-stockpile{
+  position:relative;left:auto;top:auto;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  justify-self:center;gap:3px;padding:0;min-width:0;
+}
+#game-shell #stocks .hud-resource{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:5px;text-align:left;
+  min-width:0;width:clamp(112px,10.8vw,156px);padding:4px 5px 5px;border:1px solid #997144;
+  border-radius:2px;background:linear-gradient(180deg,#fff1ce22,transparent 40%),var(--hud-paper);
+  box-shadow:inset 0 0 0 1px #f7e0ad88,0 2px #35251d;
+  color:var(--hud-ink);
+}
+#game-shell #stocks .hud-resource:nth-child(3){background:linear-gradient(165deg,#fff0bd,#d7b574)}
+#game-shell #stocks .hud-resource:nth-child(4){background:linear-gradient(165deg,#fff1bd,#e2b875)}
+#game-shell #stocks .hud-resource .hud-icon{width:43px;height:43px}
+#game-shell .hud-resource-copy{display:grid;gap:1px;min-width:0;align-content:center}
+#game-shell #stocks .hud-resource em{font:700 9px/1.1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.065em;color:#725335;white-space:nowrap}
+#game-shell #stocks .hud-resource strong{font:700 19px/1.06 Georgia,serif;color:#47311e;white-space:nowrap;letter-spacing:-.02em}
+#game-shell #stocks .hud-resource small{font:700 10px/1.1 Arial,sans-serif;letter-spacing:.015em;color:#3e6e42;margin:0;white-space:nowrap}
+#game-shell #stocks .hud-resource small.red{color:#a03928}
+#game-shell .hud-header .header-actions{justify-self:end;align-items:center;gap:6px}
+#game-shell #account-menu,#game-shell .hud-help{
+  display:flex;align-items:center;justify-content:center;gap:4px;position:relative;
+  color:#f8e2b1;background:var(--hud-wood);border:2px solid #c39958;border-radius:4px;
+  box-shadow:0 2px #34241b,inset 0 0 0 1px #efca7b44;font:700 12px Georgia,serif;min-height:44px;
+}
+#game-shell #account-menu{padding:3px 8px 3px 3px;max-width:158px;min-width:0}
+#game-shell #account-menu .hud-icon,#game-shell .hud-help .hud-icon{width:34px;height:34px}
+#game-shell #account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#game-shell #account-menu::after{content:"";position:absolute;left:5px;bottom:4px;width:7px;height:7px;border-radius:50%;background:#90c67a;box-shadow:0 0 0 1px #3f4b31}
+#game-shell #account-menu[data-offline="true"]::after{background:#dd6c54}
+#game-shell #account-menu[data-offline="true"]{color:#ffc19d}
+#game-shell .hud-help{width:44px;padding:2px}
+#game-shell .hud-nav{
+  z-index:3;position:fixed;left:50%;right:auto;top:auto;bottom:10px;transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0;width:max-content;max-width:calc(100vw - 22px);
+}
+#game-shell .hud-nav-button{
+  position:relative;display:grid;grid-template-rows:51px auto;justify-items:center;align-content:center;gap:1px;width:78px;
+  min-width:0;min-height:70px;padding:2px 3px 4px;color:#ffe8b6;cursor:pointer;
+  background:linear-gradient(180deg,#ae8050 0%,#8d633d 46%,#634633 50%,#493527 100%);
+  border:1px solid #c29a5a;border-radius:3px;box-shadow:inset 0 0 0 1px #f3c98044,0 2px #38281d;
+  text-shadow:0 1px #372819;font:700 12px/1.1 Georgia,serif;
+}
+#game-shell .hud-nav-button::after{content:"";height:1px;position:absolute;left:13%;right:13%;bottom:3px;background:#d3ad6c66;pointer-events:none}
+#game-shell .hud-nav-art{width:100%;height:51px;display:grid;place-items:center;position:relative}
+#game-shell .hud-nav-art::before{content:"";position:absolute;inset:2px 5px 3px;background:radial-gradient(ellipse,#cdb17a70,transparent 70%);pointer-events:none}
+#game-shell .hud-nav-art .hud-icon{width:50px;height:50px;position:relative}
+#game-shell .hud-nav-name{white-space:nowrap}
+#game-shell .hud-nav-button[data-open="build"]{background:linear-gradient(#82964f,#536e36 48%,#38502f 52%,#38422a);border-color:#e0b86b}
+#game-shell .hud-nav-button.active{background:linear-gradient(#7eab91,#497d6d 46%,#305f54 51%,#25473e);border-color:#f0d291;box-shadow:inset 0 0 0 2px #d5ba774f,0 2px #32251a}
+#game-shell .hud-nav-button:hover:not(:disabled){filter:none;box-shadow:inset 0 0 0 1px #ffe6a5,0 2px #3b2a1c;background:linear-gradient(#b98b51,#735036 70%)}
+#game-shell .hud-nav-button.active:hover{background:linear-gradient(#93b99c,#3a7b65)}
+#game-shell .hud-nav-button.active .hud-nav-name{color:#fff3ce}
+#game-shell .hud-keep-tier,#game-shell .hud-quest-dot{position:absolute;right:2px;bottom:0;display:grid;place-items:center;min-width:18px;height:18px;padding:0 3px;z-index:1;
+  background:#325f52;color:#ffe6aa;border:1px solid #ecd291;border-radius:3px;font:700 11px/1 Georgia,serif;text-shadow:0 1px #29261c;box-shadow:0 1px 3px #31241c}
+#game-shell .hud-quest-dot{right:1px;top:1px;bottom:auto;background:#a14332;color:#fff4d1;border:1px solid #f4ca7a;border-radius:50%}
+#game-shell .hud-quest{
+  z-index:3;left:12px;bottom:16px;max-width:276px;min-height:0;
+  padding:0;display:flex;align-items:center;gap:6px;text-align:left;color:var(--hud-ink);
+  background:var(--hud-paper);background-clip:padding-box;
+}
+#game-shell .hud-quest-art{width:45px;height:45px;display:grid;place-items:center;flex:none}
+#game-shell .hud-quest-art .hud-icon{width:46px;height:46px}
+#game-shell .hud-quest-copy{display:grid;gap:3px;min-width:0}
+#game-shell .hud-quest small{font:700 9px/1.2 Arial,sans-serif;color:#875b34;letter-spacing:.075em;text-transform:uppercase;margin:0}
+#game-shell .hud-quest strong{font:700 14px/1.15 Georgia,serif;color:#4e3924;text-wrap:pretty;overflow-wrap:anywhere}
+#game-shell .hud-quest b.hud-arrow{font:bold 23px/1 Georgia,serif;color:#526b3e;flex:none;margin:0 3px}
+#game-shell .hud-quest[data-complete="true"]{background:linear-gradient(135deg,#fff2bd,#e0bd79);background-clip:padding-box}
+#game-shell .hud-quest[data-complete="true"] small{color:#547345}
+#game-shell .hud-placement{background:var(--hud-paper);background-clip:padding-box;color:var(--hud-ink);padding:5px 6px;align-items:center}
+#game-shell .hud-placement #placing{color:#563822;font-size:19px}
+#game-shell .hud-placement #status{color:#765437}
+#game-shell .hud-placement #confirm{background:var(--hud-teal);border:2px solid #bb8b4b;box-shadow:inset 0 1px #e1c98b66,0 2px #78522e;color:#fff1cf}
+#game-shell .hud-placement #cancel{padding:8px;color:#714f30;font:700 13px Arial,sans-serif}
+#game-shell #toast:not(:empty){top:102px;background:var(--hud-paper);border:2px solid #ac7945;border-radius:3px;color:#553b25;font-weight:bold}
+/* Same base icons in global view, but keep the compact side bar clear of the world map controls. */
+.world-view #game-shell .hud-header{inset:8px 12px auto;gap:8px}
+.world-view #game-shell .hud-profile-art,.world-view #game-shell .hud-profile-art .hud-icon{width:41px;height:41px}
+.world-view #game-shell .hud-profile-copy>strong{font-size:17px}
+.world-view #game-shell .hud-profile-kicker{display:none}
+.world-view #game-shell #stocks .hud-icon{width:32px;height:32px}
+.world-view #game-shell #stocks .hud-resource strong{font-size:16px}
+.world-view #game-shell #stocks .hud-resource{padding:2px 5px}
+.world-view #game-shell .hud-nav{left:auto;right:10px;top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:1fr;gap:3px;padding:0;border-width:8px}
+.world-view #game-shell .hud-nav-button{width:61px;min-height:53px;grid-template-rows:32px auto;font-size:11px}
+.world-view #game-shell .hud-nav-art,.world-view #game-shell .hud-nav-art .hud-icon{height:33px;width:33px}
+.world-view #game-shell .hud-keep-tier,.world-view #game-shell .hud-quest-dot{right:-9px;min-width:14px;height:14px;font-size:9px}
+@media(max-width:1220px){#game-shell .hud-quest{bottom:111px;max-width:245px}}
+@media(max-width:1000px){
+  #game-shell .hud-header{grid-template-columns:1fr 1fr;gap:3px}
+  #game-shell .hud-profile{grid-row:1;grid-column:1;border-width:8px}
+  #game-shell .hud-header .header-actions{grid-row:1;grid-column:2}
+  #game-shell #stocks.hud-stockpile{grid-row:2;grid-column:1/-1;width:max-content;max-width:100%;border-width:8px}
+  #game-shell #stocks .hud-resource{width:clamp(105px,19vw,145px)}
+  #game-shell .hud-profile-art,#game-shell .hud-profile-art .hud-icon{width:43px;height:43px}
+  #game-shell .hud-profile-copy>strong{font-size:17px}
+  #game-shell #toast:not(:empty){top:139px}
+  .world-view #game-shell .world-banner,.world-view #game-shell .world-tools{top:128px}
+  .world-view #game-shell .world-back{top:174px}
+}
+@media(max-width:765px){
+  #game-shell .hud-header{inset:5px 6px auto;gap:2px}
+  #game-shell #stocks.hud-stockpile{max-width:100%;width:100%;gap:2px;border-width:7px}
+  #game-shell #stocks .hud-resource{width:auto;padding:3px 2px;gap:2px}
+  #game-shell #stocks .hud-resource .hud-icon{width:28px;height:28px}
+  #game-shell #stocks .hud-resource strong{font-size:14px}
+  #game-shell #stocks .hud-resource em{font-size:8px;letter-spacing:0}
+  #game-shell #stocks .hud-resource small{font-size:8px}
+  #game-shell .hud-profile{padding:0 3px 0 0}
+  #game-shell .hud-profile-art,#game-shell .hud-profile-art .hud-icon{width:36px;height:36px}
+  #game-shell .hud-profile-kicker{font-size:7px}
+  #game-shell .hud-profile-copy>strong{font-size:15px}
+  #game-shell .hud-profile-copy>small{font-size:9px}
+  #game-shell #xp{height:5px}
+  #game-shell #account-menu{max-width:92px;min-height:34px;padding:2px 5px;font-size:10px}
+  #game-shell .hud-help{width:34px;min-height:34px;padding:1px}
+  #game-shell #account-menu .hud-icon,#game-shell .hud-help .hud-icon{width:26px;height:26px}
+  #game-shell .hud-nav,.world-view #game-shell .hud-nav{bottom:6px;top:auto;right:auto;left:50%;transform:translateX(-50%);grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;max-width:calc(100vw - 12px);width:min(590px,calc(100vw - 12px));border-width:7px}
+  #game-shell .hud-nav-button,.world-view #game-shell .hud-nav-button{width:auto;min-height:55px;grid-template-rows:33px auto;font-size:10px;padding:2px 1px 3px}
+  #game-shell .hud-nav-art,.world-view #game-shell .hud-nav-art{height:33px;width:100%}
+  #game-shell .hud-nav-art .hud-icon,.world-view #game-shell .hud-nav-art .hud-icon{width:33px;height:33px}
+  #game-shell .hud-keep-tier,.world-view #game-shell .hud-keep-tier,#game-shell .hud-quest-dot,.world-view #game-shell .hud-quest-dot{right:0;font-size:9px;height:14px;min-width:14px}
+  #game-shell .hud-quest{bottom:83px;left:6px;max-width:min(230px,calc(100vw - 90px));border-width:8px}
+  #game-shell .hud-quest-art,#game-shell .hud-quest-art .hud-icon{width:34px;height:34px}
+  #game-shell .hud-quest strong{font-size:12px}
+  #game-shell #toast:not(:empty){top:121px}
+  .world-view #game-shell .hud-header{inset:5px 6px auto}
+  .world-view #game-shell .world-banner,.world-view #game-shell .world-tools{top:124px}
+  .world-view #game-shell .world-back{top:165px}
+}
+@media(max-width:390px){
+  #game-shell #stocks .hud-resource .hud-icon{width:23px;height:23px}
+  #game-shell #stocks .hud-resource strong{font-size:13px}
+  #game-shell .hud-nav-button,.world-view #game-shell .hud-nav-button{font-size:9px}
+}
+@media(max-height:520px) and (min-width:766px){
+  #game-shell .hud-nav-button{min-height:55px;grid-template-rows:36px auto}
+  #game-shell .hud-nav-art,#game-shell .hud-nav-art .hud-icon{height:36px;width:36px}
+  #game-shell .hud-quest{bottom:85px}
+  .world-view #game-shell .hud-nav-button{min-height:43px;grid-template-rows:24px auto}
+  .world-view #game-shell .hud-nav-art,.world-view #game-shell .hud-nav-art .hud-icon{height:24px;width:24px}
+}

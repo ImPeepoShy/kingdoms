@@ -1,24 +1,31 @@
 import Phaser from 'phaser';
-import fortUrl from '../assets/castle/fortifications.png';
-import lumberUrl from '../assets/castle/lumber.png';
-import quarryUrl from '../assets/castle/quarry.png';
-import farmUrl from '../assets/castle/farmhouse.png';
-import timberKeep from '../assets/castle/keep-timber.png';
-import manorKeep from '../assets/castle/keep-manor.png';
-import donjonKeep from '../assets/castle/keep-donjon.png';
-import keepUrl from '../assets/castle/keep.png';
-import citadelKeep from '../assets/castle/keep-citadel.png';
-import barracksUrl from '../assets/castle/barracks.png';
-import vergesUrl from '../assets/terrain/fortress-verges.png';
+import fortUrl from '../assets/castle/stockade-I-perimeter.png';
+import side0CornerUrl from '../assets/castle/stockade-I-detail-side-0-corner-junction.png';
+import side0GateUrl from '../assets/castle/stockade-I-detail-side-0-gate-junction.png';
+import side0WatchUrl from '../assets/castle/stockade-I-detail-side-0-watch-junction.png';
+import side1CornerUrl from '../assets/castle/stockade-I-detail-side-1-corner-junction.png';
+import side1WatchUrl from '../assets/castle/stockade-I-detail-side-1-watch-junction.png';
+import side2CornerUrl from '../assets/castle/stockade-I-detail-side-2-corner-junction.png';
+import side2WatchUrl from '../assets/castle/stockade-I-detail-side-2-watch-junction.png';
+import side3CornerUrl from '../assets/castle/stockade-I-detail-side-3-corner-junction.png';
+import side3WatchUrl from '../assets/castle/stockade-I-detail-side-3-watch-junction.png';
+import detailPlacement from '../assets/castle/stockade-I-detail.json';
+import vergesUrl from '../assets/terrain/fortress-verges-hi.png';
 import { Kingdom as K, type GameState, type Placement, type Plot } from './rules.ts';
-import { mapWidth, mapHeight, project, unproject, footprint, wallSlope, cellPixels } from './projection.ts';
-import { createTerrain, landscapeSprites } from './terrain.ts';
-import { appearanceStage } from './appearance.ts';
+import { mapWidth, mapHeight, project, unproject, footprint } from './projection.ts';
+import { buildingSprite, buildingSprites, upgradedKeep } from './building-assets.ts';
+import { spriteFrame, type SpriteCrop } from './sprite-frame.ts';
+export { buildingSprite } from './building-assets.ts';
+import { terrainScenery } from './terrain.ts';
+import { CastleLod } from './castle-lod.ts';
+import { CASTLE_LODS } from './castle-lod-assets.ts';
+import {ACTIVE_FPS,IDLE_FPS,WORLD_FPS} from './castle-lod-policy.ts';
 
 interface CastleControls {
   state(): GameState;
   inspect(id: number): void;
   placementChanged(plan: Placement | null, issue: string, following: boolean): void;
+  place(plan: Placement): Promise<boolean>;
   committed(isNew: boolean): void;
   notify(message: string): void;
 }
@@ -34,42 +41,43 @@ interface MapDrag {
 
 const minZoom = 0.8;
 const maxZoom = 2.4;
-const buildingSprites = [
-  { url: lumberUrl, span: 9, elevation: 1.7 },
-  { url: quarryUrl, span: 9, elevation: 1.7 },
-  { url: farmUrl, span: 9, elevation: 1.7 },
-  { url: keepUrl, span: 20, elevation: 4.2 },
-  { url: barracksUrl, span: 12, elevation: 1.9 },
-];
-const keepStages = [
-  { url: timberKeep, span: 15, elevation: 3 },
-  { url: manorKeep, span: 15, elevation: 3 },
-  { url: donjonKeep, span: 20, elevation: 4.2 },
-  buildingSprites[3],
-  { url: citadelKeep, span: 25, elevation: 5.5 },
-];
-
-function buildingSprite(type: number, level: number) {
-  return type === 3 ? keepStages[appearanceStage(level)] : buildingSprites[type];
-}
-
+const stockadeDetails = [
+  [side0CornerUrl, detailPlacement['side-0-corner-junction']],
+  [side0GateUrl, detailPlacement['side-0-gate-junction']],
+  [side0WatchUrl, detailPlacement['side-0-watch-junction']],
+  [side1CornerUrl, detailPlacement['side-1-corner-junction']],
+  [side1WatchUrl, detailPlacement['side-1-watch-junction']],
+  [side2CornerUrl, detailPlacement['side-2-corner-junction']],
+  [side2WatchUrl, detailPlacement['side-2-watch-junction']],
+  [side3CornerUrl, detailPlacement['side-3-corner-junction']],
+  [side3WatchUrl, detailPlacement['side-3-watch-junction']],
+].map(([url, placement]) => ({ url: url as string, ...(placement as typeof detailPlacement['side-0-corner-junction']) }))
+  .sort((a, b) => a.y - b.y);
 // Project Blender's camera target back to the ground plane.
 function placeRender(image: Phaser.GameObjects.Image, center: { x: number; y: number },
-  span: number, elevation: number, scale = 1) {
-  const size = span * cellPixels * scale;
-  const baseline = 0.5 + elevation * Math.sqrt(1 - wallSlope ** 2) / span;
-  image.setOrigin(0.5, baseline).setPosition(center.x, center.y).setDisplaySize(size, size);
+  span: number, elevation: number, scale = 1, crop?: SpriteCrop) {
+  const frame = spriteFrame(span, elevation, scale, crop);
+  image.setOrigin(frame.originX, frame.originY).setPosition(center.x, center.y).setDisplaySize(frame.width, frame.height);
 }
 
 export class CastleScene extends Phaser.Scene {
   private ready = false;
+  private lod!:CastleLod;
+  private lodFrame=0;
+  private idleTimer:ReturnType<typeof setTimeout>|null=null;
+  private frameLimitQueued=false;
+  private targetFrameLimit=30;
+  private siteVisuals=new Map<number,{key:string;container:Phaser.GameObjects.Container}>();
   private zoom = 1;
   private plan: Placement | null = null;
   private followingPointer = false;
+  private placementPending = false;
   private drag: MapDrag | null = null;
   private grid!: Phaser.GameObjects.Graphics;
   private buildings!: Phaser.GameObjects.Layer;
+  private occupiedHighlights!:Phaser.GameObjects.Graphics;
   private highlights!: Phaser.GameObjects.Graphics;
+  private ghostShadow!: Phaser.GameObjects.Image;
   private ghost!: Phaser.GameObjects.Image;
   private hoverLabel!: Phaser.GameObjects.Container;
   private labelFrame!: Phaser.GameObjects.Rectangle;
@@ -86,28 +94,35 @@ export class CastleScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image('fortifications', fortUrl);
-    this.load.image('fortress-verges', vergesUrl);
-    for (const url of landscapeSprites) this.load.image(url, url);
-    for (const { url } of [...buildingSprites.slice(0, 3), buildingSprites[4], ...keepStages]) {
-      this.load.image(url, url);
-    }
+    this.lod=new CastleLod(this,CASTLE_LODS);
+    this.lod.preload();
+    // Shadows are already compact, and their original full-square anchors match
+    // all detail variants. Only the small base textures are preloaded.
+    for(const {shadowUrl} of [...buildingSprites,upgradedKeep])this.load.image(shadowUrl,shadowUrl);
   }
-
   create() {
-    if (!this.textures.exists('grounds')) {
-      const source = (key: string) => this.textures.get(key).getSourceImage() as HTMLImageElement;
-      this.textures.addCanvas('grounds', createTerrain(source('fortress-verges'), source));
+    this.lod.start();
+    const ground = this.lod.add(mapWidth / 2, mapHeight / 2, vergesUrl);
+    ground.setScale(Math.max(mapWidth / ground.width, mapHeight / ground.height));
+    for (const { url, x, y, size, elevation } of terrainScenery()) {
+      placeRender(this.lod.add(0, 0, url), { x, y }, size, elevation);
     }
-    this.add.image(0, 0, 'grounds').setOrigin(0).setDisplaySize(mapWidth, mapHeight);
-    const fort = this.add.image(0, 0, 'fortifications');
-    // Keep the near battlements and standard below the last buildable cell.
+    const fort = this.lod.add(0, 0, fortUrl);
+    // The exported stockade uses the original courtyard placement and camera.
     const courtyard = project(K.cols / 2, K.rows / 2);
-    placeRender(fort, { x: courtyard.x, y: courtyard.y + 58 }, 72, 2, 1.16);
+    const stockadeScale = 1.16;
+    placeRender(fort, { x: courtyard.x, y: courtyard.y + 58 }, 72, 2, stockadeScale);
+    const corner = fort.getTopLeft();
+    for (const { url, x, y, span, elevation } of stockadeDetails) {
+      const anchor = { x: corner.x + x * fort.displayWidth, y: corner.y + y * fort.displayHeight };
+      placeRender(this.lod.add(0, 0, url), anchor, span, elevation, stockadeScale);
+    }
     this.grid = this.add.graphics().setVisible(false);
+    this.occupiedHighlights=this.add.graphics();
     this.highlights = this.add.graphics();
     this.buildings = this.add.layer();
-    this.ghost = this.add.image(0, 0, buildingSprites[0].url).setAlpha(0.8).setVisible(false);
+    this.ghostShadow = this.add.image(0, 0, buildingSprites[0].shadowUrl).setAlpha(0.8).setVisible(false);
+    this.ghost = this.lod.add(0, 0, buildingSprites[0].detailUrl,false).setAlpha(0.8).setVisible(false);
     this.createHoverLabel();
 
     this.grid.lineStyle(1.2, 0xfff0c8, 0.58);
@@ -127,23 +142,105 @@ export class CastleScene extends Phaser.Scene {
     });
     this.input.on('gameout', () => this.hoverLabel.setVisible(false));
     this.input.setDefaultCursor('grab');
-    const updateBounds = () => this.scale.updateBounds();
+    this.cameras.main.setOrigin(0);
+    const updateView = () => this.syncView();
+    const activity=()=>this.bumpActivity();
+    // Browser input raises the frame limit immediately, before Phaser's next step.
+    for(const event of ['pointermove','pointerdown','pointerup','wheel','touchstart'])
+      this.viewport.addEventListener(event,activity,{passive:true,capture:true});
+    this.events.on('wake',()=>{this.resizeView();this.bumpActivity();});
+    const resizeView = () => this.resizeView();
+    const resizeObserver = new ResizeObserver(resizeView);
+    resizeObserver.observe(this.viewport);
     const stopDrag = () => this.clearDrag();
     const zoomWithWheel = (event: WheelEvent) => this.zoomWithWheel(event);
-    this.viewport.addEventListener('scroll', updateBounds, { passive: true });
+    this.viewport.addEventListener('scroll', updateView, { passive: true });
     this.viewport.addEventListener('wheel', zoomWithWheel, { passive: false });
     this.stage.addEventListener('touchcancel', stopDrag, { passive: true });
+    window.addEventListener('resize', resizeView);
     window.addEventListener('blur', stopDrag);
     this.events.once('shutdown', () => {
-      this.viewport.removeEventListener('scroll', updateBounds);
+      resizeObserver.disconnect();
+      for(const event of ['pointermove','pointerdown','pointerup','wheel','touchstart'])
+        this.viewport.removeEventListener(event,activity,true);
+      if(this.idleTimer)clearTimeout(this.idleTimer);
+      if(this.lodFrame)cancelAnimationFrame(this.lodFrame);
+      this.ready=false;
+      this.siteVisuals.clear();
+      this.viewport.removeEventListener('scroll', updateView);
       this.viewport.removeEventListener('wheel', zoomWithWheel);
       this.stage.removeEventListener('touchcancel', stopDrag);
+      window.removeEventListener('resize', resizeView);
       window.removeEventListener('blur', stopDrag);
       this.clearDrag();
     });
     this.ready = true;
+    if(this.viewport.hidden)this.setFrameLimit(WORLD_FPS);
+    this.resizeView();
     this.refresh();
     this.centerCastle();
+  }
+
+  private setFrameLimit(limit:number){
+    this.targetFrameLimit=limit;
+    if(this.frameLimitQueued)return;
+    this.frameLimitQueued=true;
+    // TimeStep restarts requestAnimationFrame when changing the limit. Do not
+    // restart it from inside its own step, which would schedule duplicate loops.
+    queueMicrotask(()=>{
+      this.frameLimitQueued=false;
+      if(this.ready&&this.game.loop.fpsLimit!==this.targetFrameLimit)
+        this.game.loop.setFPSLimit(this.targetFrameLimit);
+    });
+  }
+
+  private bumpActivity(){
+    if(!this.ready||this.viewport.hidden||document.hidden)return;
+    this.setFrameLimit(ACTIVE_FPS);
+    if(this.idleTimer)clearTimeout(this.idleTimer);
+    this.idleTimer=setTimeout(()=>{
+      this.idleTimer=null;
+      const limit=this.viewport.hidden?WORLD_FPS:IDLE_FPS;
+      this.setFrameLimit(limit);
+    },400);
+  }
+
+  private scheduleLod(){
+    if(!this.ready||this.lodFrame)return;
+    this.lodFrame=requestAnimationFrame(()=>{
+      this.lodFrame=0;
+      if(this.ready)this.lod.sync(this.cameras.main,!this.viewport.hidden&&!document.hidden);
+    });
+  }
+
+  private resizeView() {
+    const { clientWidth, clientHeight } = this.viewport;
+    if (!clientWidth || !clientHeight) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2, 4096 / Math.max(clientWidth, clientHeight));
+    const width = Math.round(clientWidth * density);
+    const height = Math.round(clientHeight * density);
+    if (this.scale.width !== width || this.scale.height !== height) this.scale.resize(width, height);
+    this.syncView();
+  }
+
+  private syncView() {
+    const stage = this.stage.getBoundingClientRect();
+    const canvas = this.game.canvas.getBoundingClientRect();
+    if (!stage.width || !stage.height || !canvas.width || !canvas.height) return;
+    const scaleX = stage.width / mapWidth;
+    const scaleY = stage.height / mapHeight;
+    this.scale.updateBounds();
+    // Keep the frame buffer viewport-sized and let the camera redraw at each zoom.
+    this.cameras.main
+      .setZoom(scaleX * this.scale.baseSize.width / canvas.width, scaleY * this.scale.baseSize.height / canvas.height)
+      .setScroll((canvas.left - stage.left) / scaleX, (canvas.top - stage.top) / scaleY);
++
+    this.scheduleLod();
+  }
+
+  private cellAtCanvasPoint(x: number, y: number) {
+    const camera = this.cameras.main;
+    return unproject(camera.scrollX + x / camera.zoomX, camera.scrollY + y / camera.zoomY);
   }
 
   centerCastle() {
@@ -160,73 +257,107 @@ export class CastleScene extends Phaser.Scene {
       stageBounds.left + stageBounds.width * center.x / mapWidth - viewportBounds.left - viewportBounds.width / 2,
       stageBounds.top + stageBounds.height * center.y / mapHeight - viewportBounds.top - viewportBounds.height / 2,
     );
-    if (this.ready) this.scale.updateBounds();
+    if (this.ready) this.syncView();
   }
 
-  private positionImage(image: Phaser.GameObjects.Image, plot: Plot, level: number) {
+  private positionImage(image: Phaser.GameObjects.Image, shadow: Phaser.GameObjects.Image, plot: Plot, level: number) {
     const width = K.size(plot.type);
     const center = project(plot.x + width / 2, plot.y + width / 2);
-    const { span, elevation } = buildingSprite(plot.type, level);
-    placeRender(image, center, span, elevation);
+    const { span, elevation, crop } = buildingSprite(plot.type, level);
+    placeRender(shadow, center, span, elevation);
+    placeRender(image, center, span, elevation, 1, crop);
     return center;
+  }
+
+  sleepForWorld(): boolean {
+    if (!this.ready || !this.scene.isActive('castle')) return false;
+    if(this.idleTimer){clearTimeout(this.idleTimer);this.idleTimer=null;}
+    this.lod.sync(this.cameras.main,false);
+    this.setFrameLimit(WORLD_FPS);
+    this.scene.sleep('castle');
+    return true;
+  }
+
+  syncServerState() {
+    this.refresh();
+    if (this.plan && !this.placementPending) this.preview();
   }
 
   refresh() {
     if (!this.ready) return;
     const state = this.controls.state();
     this.hoverLabel.setVisible(false);
-    this.buildings.removeAll(true);
-    state.sites.forEach((plot, id) => {
-      const level = state.levels[id];
-      const image = this.add.image(0, 0, buildingSprite(plot.type, level).url);
-      const center = this.positionImage(image, plot, level);
-      const container = this.add.container(0, 0, [image]);
-      container.setDepth(center.y);
-      image.setInteractive({ cursor: 'grab', pixelPerfect: true, alphaTolerance: 210 }).setData('site', id);
-      image.on('pointerover', (pointer: Phaser.Input.Pointer) => {
-        if (pointer.wasTouch || this.plan || this.drag?.active) return;
+    const current=new Set<number>();
+    state.sites.forEach((plot,id)=>{
+      current.add(id);
+      const level=state.levels[id],key=[plot.type,plot.x,plot.y,level].join(':');
+      const old=this.siteVisuals.get(id);
+      if(old?.key===key){
+        old.container.setAlpha(this.plan?.id===id ? .22 : 1);
+        return;
+      }
+      if(old)old.container.destroy();
+      const art=buildingSprite(plot.type,level);
+      const shadow=this.add.image(0,0,art.shadowUrl);
+      const image=this.lod.add(0,0,art.detailUrl);
+      const center=this.positionImage(image,shadow,plot,level);
+      const container=this.add.container(0,0,[shadow,image]).setDepth(center.y);
+      // The hit mask comes from a compact CPU-side alpha array. It scales with
+      // the current texture, so pointer movement never reads back a giant image.
+      image.setInteractive({
+        cursor:'grab',
+        hitArea:new Phaser.Geom.Rectangle(0,0,1,1),
+        hitAreaCallback:(_area:unknown,x:number,y:number)=>this.lod.hit(image,x,y)
+      }).setData('site',id);
+      image.on('pointerover',(pointer:Phaser.Input.Pointer)=>{
+        if(pointer.wasTouch||this.plan||this.drag?.active)return;
         image.setTint(0xffedc4);
-        const near = project(plot.x + K.size(plot.type), plot.y + K.size(plot.type));
-        this.showHoverLabel(image.x, near.y, K.buildings[plot.type], state.levels[id], id);
+        const near=project(plot.x+K.size(plot.type),plot.y+K.size(plot.type));
+        this.showHoverLabel(image.x,near.y,K.buildings[plot.type],plot.type===3?level:null,id);
       });
-      image.on('pointerout', () => {
+      image.on('pointerout',()=>{
         image.clearTint();
-        if (this.hoverLabel.getData('site') === id) this.hoverLabel.setVisible(false);
+        if(this.hoverLabel.getData('site')===id)this.hoverLabel.setVisible(false);
       });
-      if (this.plan?.id === id) container.setAlpha(0.22);
+      container.setAlpha(this.plan?.id===id ? .22 : 1);
       this.buildings.add(container);
+      this.siteVisuals.set(id,{key,container});
     });
+    for(const [id,entry] of this.siteVisuals)if(!current.has(id)){
+      entry.container.destroy();
+      this.siteVisuals.delete(id);
+    }
++
+    this.scheduleLod();
   }
-
   private createHoverLabel() {
     this.labelFrame = this.add.rectangle(0, 0, 1, 27, 0xeadcba).setStrokeStyle(1.4, 0x796441);
     this.labelName = this.add.text(0, 0, '', {
-      fontFamily: 'Georgia', fontSize: '18px', fontStyle: 'bold', color: '#30291e',
+      fontFamily: 'Georgia', fontSize: '18px', fontStyle: 'bold', color: '#30291e', resolution: 2,
     }).setOrigin(0, 0.5);
     this.labelBadge = this.add.rectangle(0, 0, 24, 21, 0x294b42);
     this.labelLevel = this.add.text(0, 0, '', {
-      fontFamily: 'Georgia', fontSize: '16px', fontStyle: 'bold', color: '#f4e3ba',
+      fontFamily: 'Georgia', fontSize: '16px', fontStyle: 'bold', color: '#f4e3ba', resolution: 2,
     }).setOrigin(0.5);
     this.hoverLabel = this.add.container(0, 0, [
       this.labelFrame, this.labelName, this.labelBadge, this.labelLevel,
     ]).setVisible(false);
   }
 
-  private showHoverLabel(x: number, y: number, title: string, level: number, id: number) {
+  private showHoverLabel(x: number, y: number, title: string, level: number | null, id: number) {
     this.labelName.setText(title);
-    const width = this.labelName.width + 42;
+    const width = this.labelName.width + (level===null?18:42);
     this.labelFrame.setSize(width, 27);
     this.labelName.setX(9 - width / 2);
-    this.labelBadge.setX(width / 2 - 16);
-    this.labelLevel.setText(String(level)).setX(this.labelBadge.x);
+    this.labelBadge.setX(width / 2 - 16).setVisible(level!==null);
+    this.labelLevel.setText(level===null?'':String(level)).setX(this.labelBadge.x).setVisible(level!==null);
     this.hoverLabel.setPosition(x, y + 13).setData('site', id).setVisible(true);
   }
 
   startBuild(type: number) {
     if (!this.ready) return this.controls.notify('Карта загружается');
     const state = this.controls.state();
-    const price = K.prices[type];
-    if (!price || !K.afford(state, price)) return;
+    if (!K.canBuild(state,type)) return;
     const stageBounds = this.stage.getBoundingClientRect();
     const viewportBounds = this.viewport.getBoundingClientRect();
     const center = unproject(
@@ -260,7 +391,10 @@ export class CastleScene extends Phaser.Scene {
     this.followingPointer = plan.id !== null;
     this.grid.setVisible(true);
     const level = plan.id === null ? 1 : this.controls.state().levels[plan.id];
-    this.ghost.setTexture(buildingSprite(plan.type, level).url).setVisible(true);
+    const art = buildingSprite(plan.type, level);
+    this.ghostShadow.setTexture(art.shadowUrl).setVisible(true);
+    this.lod.setAsset(this.ghost,art.detailUrl);
+    this.ghost.setVisible(true);
     this.refresh();
     this.preview();
     this.scrollToPlot(plan);
@@ -271,46 +405,63 @@ export class CastleScene extends Phaser.Scene {
     const state = this.controls.state();
     const issue = K.blocked(state, this.plan);
     this.highlights.clear();
-    state.sites.forEach((plot, id) => {
-      if (id !== this.plan?.id) {
-        this.highlights.fillStyle(0x79382c, 0.35);
-        this.fillFootprint(plot);
-      }
-    });
+
     this.highlights.fillStyle(issue ? 0xf1574b : 0x97e9a1, 0.72);
     this.fillFootprint(this.plan);
     const level = this.plan.id === null ? 1 : state.levels[this.plan.id];
-    this.positionImage(this.ghost, this.plan, level);
+    this.positionImage(this.ghost, this.ghostShadow, this.plan, level);
++
+    this.scheduleLod();
     this.controls.placementChanged(this.plan, issue, this.followingPointer);
   }
 
-  private fillFootprint(plot: Plot) {
+  private redrawOccupied(){
+    this.occupiedHighlights.clear();
+    if(!this.plan)return;
+    this.occupiedHighlights.fillStyle(0x79382c,0.35);
+    this.controls.state().sites.forEach((plot,id)=>{
+      if(id!==this.plan?.id)this.fillFootprint(plot,this.occupiedHighlights);
+    });
+  }
+
+  private fillFootprint(plot: Plot,graphics=this.highlights) {
     const [first, ...rest] = footprint(plot.x, plot.y, K.size(plot.type));
-    this.highlights.beginPath().moveTo(first.x, first.y);
-    for (const point of rest) this.highlights.lineTo(point.x, point.y);
-    this.highlights.closePath().fillPath();
+    graphics.beginPath().moveTo(first.x, first.y);
+    for (const point of rest) graphics.lineTo(point.x, point.y);
+    graphics.closePath().fillPath();
   }
 
   nudge(dx: number, dy: number) {
-    if (!this.plan) return;
+    if (!this.plan || this.placementPending) return;
     this.followingPointer = false;
     this.updatePlan(this.plan.x + dx, this.plan.y + dy);
     this.scrollToPlot(this.plan);
   }
 
-  confirmPlacement() {
-    if (!this.plan || this.followingPointer || !K.place(this.controls.state(), this.plan, Date.now())) return;
-    const isNew = this.plan.id === null;
-    this.cancelPlacement();
-    this.controls.committed(isNew);
+  async confirmPlacement() {
+    if (!this.plan || this.followingPointer || this.placementPending) return;
+    const plan = { ...this.plan };
+    const isNew = plan.id === null;
+    this.placementPending = true;
+    this.controls.placementChanged(this.plan, 'Сервер подтверждает действие…', true);
+    let ok = false;
+    try { ok = await this.controls.place(plan); }
+    finally { this.placementPending = false; }
+    if (ok) {
+      this.cancelPlacement();
+      this.controls.committed(isNew);
+    } else {
+      this.preview();
+    }
   }
 
   cancelPlacement() {
-    if (!this.plan) return;
+    if (!this.plan || this.placementPending) return;
     this.plan = null;
     this.followingPointer = false;
     this.clearDrag();
     this.grid.setVisible(false);
+    this.ghostShadow.setVisible(false);
     this.ghost.setVisible(false);
     this.highlights.clear();
     this.controls.placementChanged(null, '', false);
@@ -318,14 +469,14 @@ export class CastleScene extends Phaser.Scene {
   }
 
   private updatePlan(x: number, y: number) {
-    if (!this.plan) return;
+    if (!this.plan || this.placementPending) return;
     this.plan.x = Math.round(x);
     this.plan.y = Math.round(y);
     this.preview();
   }
 
   private pointerDown(pointer: Phaser.Input.Pointer, hits: Phaser.GameObjects.GameObject[]) {
-    if (this.drag) return;
+    if (this.drag || this.placementPending) return;
     const event = pointer.event;
     const mouse = !pointer.wasTouch && event instanceof MouseEvent ? event : null;
     if (mouse ? mouse.button !== 0 && mouse.button !== 1 : !pointer.leftButtonDown()) return;
@@ -347,7 +498,8 @@ export class CastleScene extends Phaser.Scene {
     }
     if (drag.pointer !== pointer.id) return;
     if (drag.button === null) {
-      if (Math.hypot(pointer.x - drag.lastX, pointer.y - drag.lastY) >= 8) drag.active = true;
+      const { x, y } = this.scale.displayScale;
+      if (Math.hypot((pointer.x - drag.lastX) / x, (pointer.y - drag.lastY) / y) >= 8) drag.active = true;
       return;
     }
     if (!(pointer.event instanceof MouseEvent)) return;
@@ -374,7 +526,7 @@ export class CastleScene extends Phaser.Scene {
 
   private selectPlot(pointer: Phaser.Input.Pointer) {
     if (!this.plan) return;
-    const cell = unproject(pointer.x, pointer.y);
+    const cell = this.cellAtCanvasPoint(pointer.x, pointer.y);
     const half = K.size(this.plan.type) / 2;
     const x = Math.round(cell.x - half);
     const y = Math.round(cell.y - half);
@@ -386,7 +538,7 @@ export class CastleScene extends Phaser.Scene {
 
   private followCursor(x: number, y: number) {
     if (!this.followingPointer || !this.plan) return;
-    const cell = unproject(x, y);
+    const cell = this.cellAtCanvasPoint(x, y);
     const half = K.size(this.plan.type) / 2;
     const plotX = Math.round(cell.x - half);
     const plotY = Math.round(cell.y - half);
@@ -409,7 +561,7 @@ export class CastleScene extends Phaser.Scene {
     drag.lastY = mouse.clientY;
     this.viewport.classList.add('map-panning');
     this.viewport.scrollBy(-dx, -dy);
-    this.scale.updateBounds();
+    this.syncView();
     this.followMouse(mouse);
   }
 
@@ -431,8 +583,7 @@ export class CastleScene extends Phaser.Scene {
       after.left + after.width * anchorX - event.clientX,
       after.top + after.height * anchorY - event.clientY,
     );
-    this.scale.getParentBounds();
-    this.scale.refresh();
+    this.syncView();
     this.followMouse(event);
   }
 

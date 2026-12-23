@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import grass from '../assets/terrain/fortress-verges.png';
+import grass from '../assets/terrain/fortress-verges-hi.png';
 import wall from '../assets/farm/wall.png';
 import farmhouse from '../assets/farm/farmhouse.png';
 import field from '../assets/farm/field.png';

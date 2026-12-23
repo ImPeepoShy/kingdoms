@@ -12,25 +12,62 @@
     <p id="file-save-note"></p>
     <button id="export-legacy" hidden>Скачать старое сохранение</button>
   </section>
+  <section id="auth-shell" class="auth-shell" hidden aria-label="Вход в Эльдхольм">
+    <div class="auth-panel">
+      <div class="auth-interior">
+        <div class="auth-banner">
+          <span class="auth-crest" aria-hidden="true"></span>
+          <h1>Эльдхольм</h1>
+          <p>Земли короны · Врата королевства</p>
+        </div>
+        <div class="auth-modes" role="group" aria-label="Вход или регистрация">
+          <button type="button" class="active" data-auth-mode="login" aria-pressed="true">Вход</button>
+          <button type="button" data-auth-mode="register" aria-pressed="false">Регистрация</button>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <label class="auth-field">Имя пользователя
+            <input id="auth-username" name="username" autocomplete="username" required minlength="3" maxlength="24" placeholder="Ваш логин">
+          </label>
+          <label class="auth-field">Пароль
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Пароль">
+          </label>
+          <label id="auth-confirm-field" class="auth-field" hidden>Повторите пароль
+            <input id="auth-confirm" type="password" autocomplete="new-password" maxlength="128" placeholder="Повторите пароль">
+          </label>
+          <label id="auth-legacy-field" class="auth-legacy" hidden>
+            <input id="auth-legacy" type="checkbox">
+            <span><b>Перенести прежнее владение</b><small>Сохранение найдено в этом браузере. Отметьте, если оно ваше. Исходная копия останется в браузере.</small></span>
+          </label>
+          <button id="auth-submit" type="submit" class="auth-submit">Войти в Эльдхольм</button>
+        </form>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <p class="auth-note">Ваши владения и прогресс хранятся на сервере.</p>
+      </div>
+    </div>
+  </section>
   <div id="game-shell" hidden>
   <main aria-label="Владения Эльдхольма">
     <div id="land"></div>
   </main>
+  <section id="world-shell" class="world-shell" aria-label="Глобальная карта мира" hidden></section>
   <div id="building-links" role="group" aria-label="Здания замка"></div>
-  <header>
-    <button id="profile" data-open="hero"><i class="face"></i><span>Эльдхольм<small id="level"></small><progress id="xp" aria-label="Опыт героя"></progress></span></button>
-    <div id="stocks"></div>
-    <button class="help" data-open="help" aria-label="Справка">?</button>
+  <header class="hud-header" aria-label="Панель владения">
+    <button id="profile" class="hud-profile hud-frame" type="button" data-open="hero" title="Герой">
+      <span class="hud-profile-art" aria-hidden="true"></span>
+      <span class="hud-profile-copy"><span class="hud-profile-kicker">Земли короны</span><strong>Эльдхольм</strong><small id="level"></small><progress id="xp" aria-label="Опыт героя"></progress></span>
+    </button>
+    <div id="stocks" class="hud-stockpile hud-frame" role="group" aria-label="Ресурсы"></div>
+    <div class="header-actions"><button id="account-menu" type="button" data-open="account" title="Учётная запись"><span class="hud-account-art" aria-hidden="true"></span><span id="account-name">Аккаунт</span></button><button class="help hud-help" type="button" data-open="help" title="Справка" aria-label="Справка"></button></div>
   </header>
   <div id="toast" role="status"></div>
-  <aside hidden>
+  <aside class="hud-placement hud-frame" hidden>
     <div><b id="placing"></b><small id="status" aria-live="polite"></small></div>
     <button id="confirm" class="action"></button>
     <button id="cancel">Отмена</button>
   </aside>
   <footer>
-    <button id="hint" data-open="quests"></button>
-    <nav aria-label="Игровое меню"></nav>
+    <button id="hint" class="hud-quest hud-frame" type="button" data-open="quests"><span class="hud-quest-art" aria-hidden="true"></span><span class="hud-quest-copy"><small id="hint-status">Задания короны</small><strong id="hint-task"></strong></span><b class="hud-arrow" aria-hidden="true">›</b></button>
+    <nav class="hud-nav hud-frame" aria-label="Игровое меню"></nav>
   </footer>
   <dialog><button class="close" aria-label="Закрыть" data-open="home">×</button><section></section></dialog>
   <input id="save-file" type="file" accept=".json,application/json" hidden>
@@ -62,6 +99,6 @@
       }
     }
   </script>
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/boot.ts"></script>
 </body>
 </html>

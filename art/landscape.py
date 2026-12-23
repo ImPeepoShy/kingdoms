@@ -154,7 +154,7 @@ def render(obj, name, span, elevation):
         mesh.hide_render = mesh != obj
     aim(obj.location.x,obj.location.y,span)
     camera.location.z += elevation - 1
-    scene.render.resolution_x = scene.render.resolution_y = 512
+    scene.render.resolution_x = scene.render.resolution_y = 1024
     scene.render.filepath = str(output / (name + ".png"))
     bpy.ops.render.render(write_still=True)
 

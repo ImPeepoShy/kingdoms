@@ -1,0 +1,38 @@
+/* Authentication uses the same parchment, teal and brass fantasy palette. */
+.auth-shell{
+  position:fixed;inset:0;z-index:10;min-height:100dvh;overflow:auto;display:grid;place-items:center;
+  padding:24px;
+  background:radial-gradient(ellipse at 50% 20%,#61856a 0%,#375b4f 38%,#203e36 72%,#172b27 100%);
+}
+.auth-panel{
+  position:relative;width:min(470px,100%);padding:7px;
+  background:linear-gradient(130deg,#bb8249,#72492f 47%,#ab7841);border:3px solid #553322;border-radius:8px;
+  box-shadow:0 12px 40px #0f201aaa,0 0 0 2px #e0b573,inset 0 0 0 2px #dfa764;
+}
+.auth-panel::before,.auth-panel::after{content:"";position:absolute;z-index:2;top:-3px;width:78px;height:78px;background:url(/assets/barracks-corner.svg) center/contain no-repeat;pointer-events:none}
+.auth-panel::before{left:-3px}.auth-panel::after{right:-3px;transform:scaleX(-1)}
+.auth-interior{background:radial-gradient(ellipse at 30% 0,#fdf0cd 0%,transparent 55%),linear-gradient(135deg,#e7cd99,#f1ddb2 45%,#d4b481 100%);border:2px solid #79502e;border-radius:3px;padding:5px;color:#513923}
+.auth-banner{text-align:center;background:linear-gradient(110deg,#1d555d,#337d72 50%,#225a60);padding:16px 8px 18px;border:2px solid #a4773c;box-shadow:inset 0 0 0 3px #27585b,inset 0 0 0 4px #dab66d}
+.auth-crest{display:block;width:94px;height:94px;margin:0 auto 5px;background:url(/assets/barracks-emblem.svg) center/contain no-repeat;filter:drop-shadow(0 3px 1px #153d3f)}
+.auth-banner h1{font-size:38px;line-height:1.04;color:#fff2c4;margin:0;text-shadow:0 2px #174347;letter-spacing:.025em}
+.auth-banner p{color:#f0d7a4;margin:6px 0 0;font:13px/1.3 Arial,sans-serif}
+.auth-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:18px 17px 0}
+.auth-modes button{min-height:37px;background:#d3b585;border:1px solid #b68b53;border-radius:3px;color:#684626;font:bold 15px Georgia,serif;box-shadow:inset 0 0 0 1px #f4dbae}
+.auth-modes button.active{background:linear-gradient(#589784,#2c6967);border-color:#a47b3d;color:#fff0c8;box-shadow:inset 0 0 0 1px #d5bb78,0 2px #9a7643}
+.auth-form{padding:10px 18px 6px;display:grid;gap:10px;text-align:left}
+.auth-field{display:grid;gap:4px;font:bold 13px/1.2 Arial,sans-serif;color:#634220}
+.auth-field input{width:100%;height:43px;padding:9px 11px;background:#fff1d2;color:#513923;border:1px solid #ad7c3d;border-radius:3px;box-shadow:inset 0 2px 3px #9b723041;font:16px Georgia,serif}
+.auth-field input:focus{outline:2px solid #4d8c78;outline-offset:1px}
+.auth-legacy{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #b58b51;background:#e1c48b;border-radius:3px;font:12px/1.35 Arial,sans-serif;color:#624527}
+.auth-legacy input{margin-top:2px;accent-color:#357a69}
+.auth-legacy b{display:block;color:#573a20}
+.auth-legacy small{display:block;color:#705337;font-size:11px;margin-top:3px}
+.auth-submit{min-height:46px;padding:8px;font:bold 18px Georgia,serif;border:2px solid #dda752;border-radius:4px;color:#fff0bf;text-shadow:0 2px #2c5837;background:linear-gradient(#83af5f 0 6%,#67994d 6% 53%,#49813d 53% 100%);box-shadow:inset 0 0 0 2px #4e743b,0 3px 0 #7b5734}
+.auth-message{padding:2px 18px 14px;min-height:33px;text-align:center;color:#795536;font:12px/1.35 Arial,sans-serif;margin:0}
+.auth-message.auth-error{color:#932f23;font-weight:bold}
+.auth-note{text-align:center;margin:0 16px 10px;padding-top:10px;border-top:1px solid #bd975d;color:#7a5a38;font:11px/1.35 Arial,sans-serif}
+.header-actions{display:flex;align-items:flex-start;gap:6px}
+#account-menu{padding:8px 10px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--paper);border:1px solid var(--trim);box-shadow:0 2px 6px #281b1499,inset 0 0 0 2px #f8efd8,inset 0 0 0 3px #b7a37d;border-radius:4px;font:700 12px/1.2 Arial,sans-serif}
+#account-menu[data-offline=true]{color:#8f2d23}
+@media(max-width:765px){#account-menu{max-width:100px;padding:8px 6px;font-size:10px}.header-actions{gap:4px}}
+@media(max-height:700px){.auth-shell{padding:10px}.auth-crest{width:60px;height:60px}.auth-banner{padding:10px 6px}.auth-banner h1{font-size:30px}.auth-modes{margin-top:10px}.auth-form{gap:7px}.auth-field input{height:38px}}

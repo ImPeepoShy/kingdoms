@@ -10,7 +10,7 @@ import stubbleWest from '../assets/landscape/stubble-west.png';
 import stubbleEast from '../assets/landscape/stubble-east.png';
 import fallowWest from '../assets/landscape/fallow-west.png';
 import fallowEast from '../assets/landscape/fallow-east.png';
-import { cellPixels, mapHeight, mapWidth, project, vergeWidth, wallSlope } from './projection.ts';
+import { project, vergeWidth } from './projection.ts';
 import { Kingdom as K } from './rules.ts';
 
 const trees = [oak, birch, pine, spruce];
@@ -97,22 +97,6 @@ function fields(): Scenery[] {
   ];
 }
 
-export function createTerrain(ground: HTMLImageElement, source: (url: string) => HTMLImageElement) {
-  const canvas = document.createElement('canvas');
-  canvas.width = mapWidth;
-  canvas.height = mapHeight;
-  const ctx = canvas.getContext('2d')!;
-  const scale = Math.max(mapWidth / ground.width, mapHeight / ground.height);
-  const width = ground.width * scale;
-  const height = ground.height * scale;
-  ctx.drawImage(ground, (mapWidth - width) / 2, (mapHeight - height) / 2, width, height);
-
-  // The orthographic camera targets a point above ground. Offset the image
-  // so the base and the baked shadow land on the terrain together.
-  for (const { url, x, y, size, elevation } of [...woodlands(), ...fields()].sort((a, b) => a.y - b.y)) {
-    const pixels = size * cellPixels;
-    const rise = elevation * cellPixels * Math.sqrt(1 - wallSlope ** 2);
-    ctx.drawImage(source(url), x - pixels / 2, y - pixels / 2 - rise, pixels, pixels);
-  }
-  return canvas;
+export function terrainScenery() {
+  return [...woodlands(), ...fields()].sort((a, b) => a.y - b.y);
 }

@@ -1,0 +1,65 @@
+{
+  "house": {
+    "left": 0.24755859375,
+    "top": 0.37255859375,
+    "width": 0.5283203125,
+    "height": 0.4521484375,
+    "pixelsPerSpan": 2048,
+    "pixelWidth": 1082,
+    "pixelHeight": 926
+  },
+  "lumber": {
+    "left": 0.28857421875,
+    "top": 0.37060546875,
+    "width": 0.5517578125,
+    "height": 0.5263671875,
+    "pixelsPerSpan": 2048,
+    "pixelWidth": 1130,
+    "pixelHeight": 1078
+  },
+  "quarry": {
+    "left": 0.24560546875,
+    "top": 0.32373046875,
+    "width": 0.6103515625,
+    "height": 0.5419921875,
+    "pixelsPerSpan": 2048,
+    "pixelWidth": 1250,
+    "pixelHeight": 1110
+  },
+  "farm": {
+    "left": 0.28076171875,
+    "top": 0.33154296875,
+    "width": 0.5615234375,
+    "height": 0.5068359375,
+    "pixelsPerSpan": 2048,
+    "pixelWidth": 1150,
+    "pixelHeight": 1038
+  },
+  "barracks": {
+    "left": 0.19287109375,
+    "top": 0.23974609375,
+    "width": 0.7001953125,
+    "height": 0.6435546875,
+    "pixelsPerSpan": 2048,
+    "pixelWidth": 1434,
+    "pixelHeight": 1318
+  },
+  "keep-I": {
+    "left": 0.22819010416666666,
+    "top": 0.24381510416666666,
+    "width": 0.5651041666666666,
+    "height": 0.5485026041666666,
+    "pixelsPerSpan": 6144,
+    "pixelWidth": 3472,
+    "pixelHeight": 3370
+  },
+  "keep-II": {
+    "left": 0.22526041666666666,
+    "top": 0.24381510416666666,
+    "width": 0.5680338541666666,
+    "height": 0.5514322916666666,
+    "pixelsPerSpan": 6144,
+    "pixelWidth": 3490,
+    "pixelHeight": 3388
+  }
+}

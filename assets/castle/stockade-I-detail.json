@@ -1,0 +1,56 @@
+{
+  "side-0-corner-junction": {
+    "x": 0.16608848,
+    "y": 0.52086851,
+    "span": 24.5,
+    "elevation": 1.68
+  },
+  "side-0-gate-junction": {
+    "x": 0.30112621,
+    "y": 0.60999343,
+    "span": 19.625,
+    "elevation": 1.68
+  },
+  "side-0-watch-junction": {
+    "x": 0.40915641,
+    "y": 0.68129337,
+    "span": 15.875,
+    "elevation": 1.68
+  },
+  "side-1-corner-junction": {
+    "x": 0.5,
+    "y": 0.74125016,
+    "span": 24.5,
+    "elevation": 1.68
+  },
+  "side-1-watch-junction": {
+    "x": 0.66695577,
+    "y": 0.63105932,
+    "span": 25.25,
+    "elevation": 1.68
+  },
+  "side-2-corner-junction": {
+    "x": 0.83391154,
+    "y": 0.52086851,
+    "span": 24.5,
+    "elevation": 1.68
+  },
+  "side-2-watch-junction": {
+    "x": 0.66695577,
+    "y": 0.41067767,
+    "span": 25.25,
+    "elevation": 1.68
+  },
+  "side-3-corner-junction": {
+    "x": 0.5,
+    "y": 0.30048686,
+    "span": 24.5,
+    "elevation": 1.68
+  },
+  "side-3-watch-junction": {
+    "x": 0.33304423,
+    "y": 0.41067767,
+    "span": 25.25,
+    "elevation": 1.68
+  }
+}

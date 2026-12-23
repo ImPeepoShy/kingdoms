@@ -4,3 +4,4 @@ node_modules/
 dist/
 *.local
 __pycache__/
+.data/
