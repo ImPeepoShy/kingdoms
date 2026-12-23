@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Эльдхольм — Земли короны</title>
+</head>
+<body>
+  <section id="file-launch" hidden style="font:16px/1.5 system-ui;max-width:38rem;margin:10vh auto;padding:16px">
+    <h1>Эльдхольм</h1>
+    <p>Откройте <code>play.cmd</code> в папке игры и перейдите на <a href="http://127.0.0.1:5173/">127.0.0.1:5173</a>.</p>
+    <p id="file-save-note"></p>
+    <button id="export-legacy" hidden>Скачать старое сохранение</button>
+  </section>
+  <div id="game-shell" hidden>
+  <main aria-label="Владения Эльдхольма">
+    <div id="land"></div>
+  </main>
+  <div id="building-links" role="group" aria-label="Здания замка"></div>
+  <header>
+    <button id="profile" data-open="hero"><i class="face"></i><span>Эльдхольм<small id="level"></small><progress id="xp" aria-label="Опыт героя"></progress></span></button>
+    <div id="stocks"></div>
+    <button class="help" data-open="help" aria-label="Справка">?</button>
+  </header>
+  <div id="toast" role="status"></div>
+  <aside hidden>
+    <div><b id="placing"></b><small id="status" aria-live="polite"></small></div>
+    <button id="confirm" class="action"></button>
+    <button id="cancel">Отмена</button>
+  </aside>
+  <footer>
+    <button id="hint" data-open="quests"></button>
+    <nav aria-label="Игровое меню"></nav>
+  </footer>
+  <dialog><button class="close" aria-label="Закрыть" data-open="home">×</button><section></section></dialog>
+  <input id="save-file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <script>
+    // Keep this bridge at the original file URL to access saves made before Vite.
+    if (location.protocol === 'file:') {
+      document.getElementById('file-launch').hidden = false;
+      const note = document.getElementById('file-save-note');
+      try {
+        const saved = localStorage.getItem('eldholm.v1');
+        if (saved) {
+          note.textContent = 'Чтобы перенести прогресс из этой страницы, скачайте сохранение. В новой игре откройте «Справка» → «Загрузить сохранение».';
+          const button = document.getElementById('export-legacy');
+          button.hidden = false;
+          button.onclick = () => {
+            const url = URL.createObjectURL(new Blob([saved], { type: 'application/json' }));
+            const download = document.createElement('a');
+            download.href = url;
+            download.download = 'eldholm-save.json';
+            download.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          };
+        } else {
+          note.textContent = 'Сохранение на этой странице не найдено. Для переноса откройте этот файл в том же браузере, где играли раньше.';
+        }
+      } catch {
+        note.textContent = 'Браузер ограничил доступ к локальному сохранению. Откройте файл в браузере, где сохранялся прогресс.';
+      }
+    }
+  </script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

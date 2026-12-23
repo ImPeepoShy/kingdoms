@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ферма · Эльдхольм</title>
+  <style>
+    body { margin:0; background:#575832; color:#f6e8c9; font:16px Georgia,serif; overflow:hidden }
+    main { position:absolute; inset:0 }
+    canvas { display:block }
+    nav { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex;
+      align-items:center; background:#25251dec; border:1px solid #b39a69; border-radius:6px; white-space:nowrap }
+    button,a,output { padding:10px 14px; color:inherit; font:inherit; text-decoration:none }
+    button { background:none; border:none; cursor:pointer; font-size:22px }
+    output { text-align:center; min-width:46px; padding:0 }
+    a { border-right:1px solid #78694c }
+    button:hover,a:hover { color:#ffcb6e }
+  </style>
+</head>
+<body>
+  <main aria-label="Стена, фермерский дом и поле"></main>
+  <nav>
+    <a href="./">К замку</a>
+    <button id="out" aria-label="Отдалить">−</button>
+    <output>100%</output>
+    <button id="in" aria-label="Приблизить">+</button>
+    <button id="reset" aria-label="Вернуть общий вид">↺</button>
+  </nav>
+  <script type="module" src="/src/farm.ts"></script>
+</body>
+</html>
